@@ -1,12 +1,13 @@
-import { IPage, IElementHandle } from '@open-wa/driver-interface';
-import type { Page } from 'puppeteer';
+import { IPage, IElementHandle, DriverCapabilities } from '@open-wa/driver-interface';
+import type { Page, CDPSession } from 'puppeteer';
 import { PuppeteerElementHandle } from './PuppeteerElementHandle';
 
 export class PuppeteerPage implements IPage {
     readonly name = 'puppeteer' as const;
     
     constructor(
-        private page: Page
+        private page: Page,
+        private capabilities: DriverCapabilities
     ) {}
     
     async goto(url: string, options?: { waitUntil?: 'load' | 'domcontentloaded' | 'networkidle'; timeoutMs?: number }): Promise<void> {
@@ -78,6 +79,53 @@ export class PuppeteerPage implements IPage {
     
     isClosed(): boolean {
         return this.page.isClosed();
+    }
+    
+    has<C extends string>(cap: C): boolean {
+        return (this.capabilities as any)[cap]?.supported === true;
+    }
+    
+    require<C extends string>(cap: C): void {
+        if (!this.has(cap)) {
+            const capability = (this.capabilities as any)[cap];
+            throw new Error(
+                `Page does not support capability '${cap}'${
+                    capability?.reason ? `: ${capability.reason}` : ''
+                }`
+            );
+        }
+    }
+    
+    cdp(): CDPSession {
+        this.require('cdp');
+        return (this.page as any).target().createCDPSession();
+    }
+    
+    async setRequestInterception(enabled: boolean): Promise<void> {
+        this.require('requestInterception');
+        await this.page.setRequestInterception(enabled);
+    }
+    
+    async setBypassServiceWorker(bypass: boolean): Promise<void> {
+        this.require('serviceWorkerBypass');
+        await this.page.setBypassServiceWorker(bypass);
+    }
+    
+    async pdf(options?: { path?: string; format?: string }): Promise<Uint8Array> {
+        this.require('pdf');
+        const buffer = await this.page.pdf(options as any);
+        return new Uint8Array(buffer);
+    }
+    
+    async startTracing(options?: { path?: string; screenshots?: boolean }): Promise<void> {
+        this.require('tracing');
+        await this.page.tracing.start(options);
+    }
+    
+    async stopTracing(): Promise<Uint8Array> {
+        this.require('tracing');
+        const buffer = await this.page.tracing.stop();
+        return buffer ? new Uint8Array(buffer) : new Uint8Array();
     }
     
     unwrap(): Page {
