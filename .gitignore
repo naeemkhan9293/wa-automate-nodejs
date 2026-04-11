@@ -78,3 +78,8 @@ apps/*/src/**/*.map
 !jest.config.js
 !vitest.config.js
 
+
+# Switchboard kanban database — machine-local, do not commit.
+.switchboard/kanban.db
+.switchboard/*.db-shm
+.switchboard/*.db-wal
