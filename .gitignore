@@ -20,7 +20,6 @@ demo/**.mp4
 **_IGNORE_**
 **docs-v2**
 # **docs-v3**
-.vscode/launch.json
 **logs**
 bin/cli.config.json
 
@@ -37,8 +36,6 @@ node_modules/
 dist/
 build/
 *.log
-.env
-.env.*
 !.env.example
 
 # Package specific
@@ -107,7 +104,6 @@ apps/docs/types_error.txt
 .sisyphus/
 .sysiphys/
 .switchboard/
-.vscode/
 ai-notes/
 docs-legacy/
 notes/
@@ -141,3 +137,4 @@ notes/
 .switchboard/*.db-shm
 .switchboard/*.db-wal
 # <<< Switchboard managed exclusions <<<
+config.bat
